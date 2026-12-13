@@ -163,7 +163,7 @@ await runBot({
     // --- entries -----------------------------------------------------------
     if (elapsed < NO_NEW_BUYS_AFTER) {
       const pace = completedRoundTrips + state.positions.size;
-      const relax = elapsed > 9000 && pace < 18 ? 2 : elapsed > 4500 && pace < 10 ? 1 : 0;
+      const relax = elapsed > 7000 && pace < 20 ? 2 : elapsed > 3500 && pace < 10 ? 1 : 0;
       const minBuyers = relax === 2 ? 5 : relax === 1 ? 8 : 14;
       const minTrades = relax === 2 ? 8 : relax === 1 ? 12 : 22;
       const minNetRatio = relax === 2 ? 1.6 : relax === 1 ? 2.2 : 3.4;
