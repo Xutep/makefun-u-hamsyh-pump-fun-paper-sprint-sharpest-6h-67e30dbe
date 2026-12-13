@@ -21,11 +21,11 @@ const STAKE_CAP = 120_000_000n; // 0.12 SOL max per coin
 const STAKE_FLOOR = 20_000_000n; // 0.02 SOL min (guardrail needs 0.01)
 const BUY_SLIPPAGE_BPS = 800;
 const SELL_SLIPPAGE_BPS = 1000;
-const TAKE_PROFIT = 1.45;
-const TRAIL_ARM = 1.3;
-const TRAIL_GIVEBACK = 0.82;
-const STOP_LOSS = 0.78;
-const TIME_STOP_SLOTS = 1500; // ~10 minutes
+const TAKE_PROFIT = 1.32;
+const TRAIL_ARM = 1.18;
+const TRAIL_GIVEBACK = 0.88;
+const STOP_LOSS = 0.86;
+const TIME_STOP_SLOTS = 900; // ~6 minutes
 const NO_NEW_BUYS_AFTER = 48000; // elapsed slots; leave room to exit in 6h
 
 interface CoinStats {
@@ -164,10 +164,10 @@ await runBot({
     if (elapsed < NO_NEW_BUYS_AFTER) {
       const pace = completedRoundTrips + state.positions.size;
       const relax = elapsed > 20000 && pace < 20 ? 1 : elapsed > 35000 && pace < 26 ? 2 : 0;
-      const minBuyers = relax === 2 ? 4 : relax === 1 ? 6 : 9;
-      const minTrades = relax === 2 ? 6 : relax === 1 ? 9 : 14;
-      const minNetRatio = relax === 2 ? 1.4 : relax === 1 ? 1.8 : 2.4;
-      const minRealSol = relax === 0 ? 2.5 : 1.6;
+      const minBuyers = relax === 2 ? 5 : relax === 1 ? 8 : 14;
+      const minTrades = relax === 2 ? 8 : relax === 1 ? 12 : 22;
+      const minNetRatio = relax === 2 ? 1.6 : relax === 1 ? 2.2 : 3.4;
+      const minRealSol = relax === 0 ? 4 : 1.6;
 
       interface Candidate {
         mint: string;
@@ -184,12 +184,12 @@ await runBot({
         const age = batch.slot - s.createdSlot;
         if (age < 25 || age > 3600) continue;
         const realSol = Number(curve.real_quote_reserves) / Number(LAMPORTS_PER_SOL);
-        if (realSol < minRealSol || realSol > 45) continue;
+        if (realSol < minRealSol || realSol > 30) continue;
         if (s.trades < minTrades || s.buyers.size < minBuyers) continue;
         if (s.buyVol < minNetRatio * s.sellVol + 1) continue;
         if (s.firstPrice <= 0 || s.lastPrice <= 0) continue;
         const lift = s.lastPrice / s.firstPrice;
-        if (lift < 1.12 || lift > 3.2) continue;
+        if (lift < 1.25 || lift > 2.4) continue;
         // Recent drift: not already rolling over.
         let oldPrice = 0;
         for (const t of s.priceTrail) {
