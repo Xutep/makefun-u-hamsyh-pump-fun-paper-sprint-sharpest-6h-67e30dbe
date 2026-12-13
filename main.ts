@@ -21,11 +21,11 @@ const STAKE_CAP = 120_000_000n; // 0.12 SOL max per coin
 const STAKE_FLOOR = 20_000_000n; // 0.02 SOL min (guardrail needs 0.01)
 const BUY_SLIPPAGE_BPS = 800;
 const SELL_SLIPPAGE_BPS = 1000;
-const TAKE_PROFIT = 1.32;
-const TRAIL_ARM = 1.18;
-const TRAIL_GIVEBACK = 0.88;
-const STOP_LOSS = 0.86;
-const TIME_STOP_SLOTS = 900; // ~6 minutes
+const TAKE_PROFIT = 1.25;
+const TRAIL_ARM = 1.12;
+const TRAIL_GIVEBACK = 0.9;
+const STOP_LOSS = 0.88;
+const TIME_STOP_SLOTS = 700; // ~5 minutes
 const NO_NEW_BUYS_AFTER = 48000; // elapsed slots; leave room to exit in 6h
 
 interface CoinStats {
@@ -163,7 +163,7 @@ await runBot({
     // --- entries -----------------------------------------------------------
     if (elapsed < NO_NEW_BUYS_AFTER) {
       const pace = completedRoundTrips + state.positions.size;
-      const relax = elapsed > 12000 && pace < 16 ? 2 : elapsed > 6000 && pace < 10 ? 1 : 0;
+      const relax = elapsed > 9000 && pace < 18 ? 2 : elapsed > 4500 && pace < 10 ? 1 : 0;
       const minBuyers = relax === 2 ? 5 : relax === 1 ? 8 : 14;
       const minTrades = relax === 2 ? 8 : relax === 1 ? 12 : 22;
       const minNetRatio = relax === 2 ? 1.6 : relax === 1 ? 2.2 : 3.4;
